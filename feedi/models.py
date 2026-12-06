@@ -234,7 +234,7 @@ class Entry(db.Model):
         NULL is interpreted as the entry cannot be read locally.",
     )
 
-    media_url = sa.Column(sa.String, doc="URL of a media attachement or preview.")
+    media_url = sa.Column(sa.String, doc="URL of a media attachment or preview.")
 
     created = sa.Column(sa.TIMESTAMP, nullable=False, default=datetime.datetime.utcnow, index=True)
     updated = sa.Column(
