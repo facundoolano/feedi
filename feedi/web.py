@@ -502,24 +502,6 @@ def raw_entry(id):
     return app.response_class(response=entry.raw_data, status=200, mimetype="application/json")
 
 
-# TODO improve this views to accept only valid values
-@app.put("/session/<setting>/<value>")
-@login_required
-def update_setting(setting, value):
-    flask.session[setting] = value
-
-    return "", 204
-
-
-# TODO improve this views to accept only valid values
-# also the default is dubious
-@app.post("/session/<setting>")
-@login_required
-def toggle_setting(setting):
-    flask.session[setting] = not flask.session.get(setting, True)
-    return "", 204
-
-
 def _redirect_response(url):
     """
     Issue the proper redirect depending on whether the current request
@@ -592,9 +574,17 @@ def settings():
 @app.post("/settings")
 @login_required
 def settings_submit():
-    kindle_email = flask.request.form.get("kindle_email")
-    current_user.kindle_email = kindle_email
-    db.session.commit()
+    form = flask.request.form
+    view = form.get("view")
+    if view not in ("full", "text", "compact"):
+        flask.abort(400, "Invalid entry style")
+
+    if "kindle_email" in form:
+        current_user.kindle_email = form["kindle_email"].strip() or None
+        db.session.commit()
+
+    flask.session["view"] = view
+    flask.session["hide_seen"] = "hide_seen" in form
     return flask.redirect(flask.url_for("entry_list"))
 
 

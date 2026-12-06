@@ -172,12 +172,13 @@ def test_home_pagination(app, client):
     assert f"f1-a{per_page * 2 - 1}" in response.text
     assert f"f1-a{per_page * 2}" not in response.text
 
-    # change settings to include already seen
-    response = client.post("/session/hide_seen")
-    assert response.status_code == 204
+    # switch to compact entries and include already seen entries
+    response = client.post("/settings", data={"view": "compact"})
+    assert response.status_code == 302
 
-    # get home again, verify first page is included again
+    # get home again, verify the first page is included again in compact style
     response = client.get("/")
+    assert 'data-view="compact"' in response.text
     assert "f1-a0" in response.text
     assert f"f1-a{per_page - 1}" in response.text
     assert f"f1-a{per_page}" not in response.text
@@ -419,7 +420,7 @@ def test_add_external_entry(client):
     assert response.request.path == previous_entry_url
 
     # check that standalone entry appears in feed
-    client.post("/session/hide_seen")
+    client.post("/settings", data={"view": "full"})
     response = client.get("/")
     assert "reclaiming-the-web" in response.text
     # short content taken from page meta description
@@ -431,7 +432,13 @@ def test_send_to_kindle(client):
     content_url = "http://olano.dev/my-article"
     mock_request(content_url, body="<html><head><title>My Article</title></head><body><p>content</p></body></html>")
 
-    client.post("/settings", data={"kindle_email": "my-kindle@kindle.com"})
+    response = client.post(
+        "/settings", data={"view": "compact", "hide_seen": "on", "kindle_email": "my-kindle@kindle.com"}
+    )
+    assert response.status_code == 302
+
+    response = client.get("/settings")
+    assert 'value="my-kindle@kindle.com"' in response.text
 
     with patch("feedi.email.send"):
         response = client.post(
