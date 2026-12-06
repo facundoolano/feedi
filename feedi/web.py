@@ -51,7 +51,6 @@ def entry_list(**filters):
         pinned=models.Entry.select_pinned(current_user.id, **filters),
         entries=entry_page,
         next_page=next_page,
-        is_mixed_feed_view=is_mixed_feed_list,
         filters=filters,
     )
 
@@ -100,7 +99,7 @@ def autocomplete():
         ("Favorites", flask.url_for("favorites", favorited=True), "far fa-star"),
         ("Add Feed", flask.url_for("feed_add"), "fas fa-plus"),
         ("Manage Feeds", flask.url_for("feed_list"), "fas fa-edit"),
-        ("Kindle setup", flask.url_for("kindle_add"), "fas fa-tablet-alt"),
+        ("Settings", flask.url_for("settings"), "fas fa-cog"),
         ("Kindle log", flask.url_for("sent_to_kindle"), "fas fa-tablet-alt"),
     ]
     for so in static_options:
@@ -503,24 +502,6 @@ def raw_entry(id):
     return app.response_class(response=entry.raw_data, status=200, mimetype="application/json")
 
 
-# TODO improve this views to accept only valid values
-@app.put("/session/<setting>/<value>")
-@login_required
-def update_setting(setting, value):
-    flask.session[setting] = value
-
-    return "", 204
-
-
-# TODO improve this views to accept only valid values
-# also the default is dubious
-@app.post("/session/<setting>")
-@login_required
-def toggle_setting(setting):
-    flask.session[setting] = not flask.session.get(setting, True)
-    return "", 204
-
-
 def _redirect_response(url):
     """
     Issue the proper redirect depending on whether the current request
@@ -584,21 +565,26 @@ def login_post():
     return flask.redirect(flask.url_for("entry_list"))
 
 
-@app.get("/auth/kindle")
+@app.get("/settings")
 @login_required
-def kindle_add():
-    feedi_email = app.config.get("FEEDI_EMAIL")
-    if not feedi_email:
-        return flask.abort(400, "no feedi email configured")
-    return flask.render_template("kindle.html", feedi_email=feedi_email)
+def settings():
+    return flask.render_template("settings.html", feedi_email=app.config.get("FEEDI_EMAIL"))
 
 
-@app.post("/auth/kindle")
+@app.post("/settings")
 @login_required
-def kindle_add_submit():
-    kindle_email = flask.request.form.get("kindle_email")
-    current_user.kindle_email = kindle_email
-    db.session.commit()
+def settings_submit():
+    form = flask.request.form
+    view = form.get("view")
+    if view not in ("full", "text", "compact"):
+        flask.abort(400, "Invalid entry style")
+
+    if "kindle_email" in form:
+        current_user.kindle_email = form["kindle_email"].strip() or None
+        db.session.commit()
+
+    flask.session["view"] = view
+    flask.session["hide_seen"] = "hide_seen" in form
     return flask.redirect(flask.url_for("entry_list"))
 
 

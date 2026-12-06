@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block sidebar_right %}{% endblock %}
+
+{% block content %}
+<div class="box is-radiusless feed-entry">
+    <div class="content">
+        <form method="post">
+            <h3>Display Settings</h3>
+            <div class="field" role="group" aria-labelledby="entry-style-label">
+                <p class="label" id="entry-style-label">Entry style</p>
+                {% for value, label in [('full', 'Full preview'), ('text', 'Text only'), ('compact', 'Compact')] %}
+                <div class="control{% if not loop.last %} mb-2{% endif %}">
+                    <label class="radio">
+                        <input type="radio" name="view" value="{{ value }}" required
+                               {% if session.get('view', 'full') == value %}checked{% endif %}>
+                        {{ label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="field">
+                <label class="checkbox">
+                    <input type="checkbox" name="hide_seen" {% if session.get('hide_seen', True) %}checked{% endif %}>
+                    Hide already seen
+                </label>
+                <p class="help">Applies to the home timeline and folder views.</p>
+            </div>
+
+            <h3>Kindle Setup</h3>
+            {% if feedi_email %}
+            <p>Configure your Kindle device associated email below (the address where feedi will send articles to).
+                Then go to your <a href="https://www.amazon.com/mn/dcw/myx.html/ref=kinw_myk_redirect#/home/settings/pdoc" target="_blank">Amazon settings</a> and add <code>{{ feedi_email }}</code> to your "Approved Personal Document E-mail List".</p>
+
+            <div class="field">
+                <label class="label" for="kindle-email">Kindle email</label>
+                <div class="control">
+                    <input class="input" id="kindle-email" name="kindle_email" type="email" value="{{ current_user.kindle_email or '' }}">
+                </div>
+            </div>
+            {% else %}
+            <p>Kindle delivery is unavailable until a sender email is configured.</p>
+            {% endif %}
+
+            <div class="field is-grouped is-grouped-right">
+                <p class="control"><button class="button is-primary" type="submit"
+                                           _="on submit from closest <form/> add .is-loading">Save</button></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
