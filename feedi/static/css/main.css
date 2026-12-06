@@ -251,6 +251,7 @@ img[src=""] {
     padding: 2rem 5rem 2rem;
     font-size: 1.1rem;
     line-height: 1.6;
+    overflow-wrap: anywhere;
 
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased !important;
