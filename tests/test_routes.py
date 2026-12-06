@@ -431,7 +431,7 @@ def test_send_to_kindle(client):
     content_url = "http://olano.dev/my-article"
     mock_request(content_url, body="<html><head><title>My Article</title></head><body><p>content</p></body></html>")
 
-    client.post("/auth/kindle", data={"kindle_email": "my-kindle@kindle.com"})
+    client.post("/settings", data={"kindle_email": "my-kindle@kindle.com"})
 
     with patch("feedi.email.send"):
         response = client.post(

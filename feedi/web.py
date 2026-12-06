@@ -100,7 +100,7 @@ def autocomplete():
         ("Favorites", flask.url_for("favorites", favorited=True), "far fa-star"),
         ("Add Feed", flask.url_for("feed_add"), "fas fa-plus"),
         ("Manage Feeds", flask.url_for("feed_list"), "fas fa-edit"),
-        ("Kindle setup", flask.url_for("kindle_add"), "fas fa-tablet-alt"),
+        ("Settings", flask.url_for("settings"), "fas fa-cog"),
         ("Kindle log", flask.url_for("sent_to_kindle"), "fas fa-tablet-alt"),
     ]
     for so in static_options:
@@ -584,18 +584,15 @@ def login_post():
     return flask.redirect(flask.url_for("entry_list"))
 
 
-@app.get("/auth/kindle")
+@app.get("/settings")
 @login_required
-def kindle_add():
-    feedi_email = app.config.get("FEEDI_EMAIL")
-    if not feedi_email:
-        return flask.abort(400, "no feedi email configured")
-    return flask.render_template("kindle.html", feedi_email=feedi_email)
+def settings():
+    return flask.render_template("settings.html", feedi_email=app.config.get("FEEDI_EMAIL"))
 
 
-@app.post("/auth/kindle")
+@app.post("/settings")
 @login_required
-def kindle_add_submit():
+def settings_submit():
     kindle_email = flask.request.form.get("kindle_email")
     current_user.kindle_email = kindle_email
     db.session.commit()

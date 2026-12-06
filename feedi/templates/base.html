@@ -41,11 +41,10 @@
                 {% if current_user.kindle_email %}
                 <a class="dropdown-item {% if filters.sent_to_kindle %}is-active{% endif %}" href="{{ url_for('sent_to_kindle') }}">
                     <icon class="icon"><i class="fas fa-tablet-alt"></i></icon> kindle log</a>
-                <a class="dropdown-item" href="{{ url_for('feed_list') }}"><icon class="icon"><i class="far fa-edit"></i></icon> feeds</a>
-                <a class="dropdown-item" href="#"><icon class="icon"><i class="fas fa-cog"></i></icon> settings</a>
-                <hr class="dropdown-divider"/>
-
                 {% endif %}
+                <a class="dropdown-item" href="{{ url_for('feed_list') }}"><icon class="icon"><i class="far fa-edit"></i></icon> feeds</a>
+                <a class="dropdown-item" href="{{ url_for('settings') }}"><icon class="icon"><i class="fas fa-cog"></i></icon> settings</a>
+                <hr class="dropdown-divider"/>
                 {% endif %}
                 {{ self.sidebar_right() }}
 
@@ -116,16 +115,16 @@
                                 </div>
                             </div>
                         </li>
-                                                <li>
-                            <div class="level-right">
+                        <li>
+                            <div class="level-right {% if request.endpoint == 'settings' %}is-active{% endif %}">
                                 <div class="level-item">
-                                    <a href="#">
+                                    <a href="{{ url_for('settings') }}">
                                       settings
                                       <icon class="icon"><i class="fas fa-cog"></i></icon>
                                     </a>
                                 </div>
                             </div>
-                                                </li>
+                        </li>
                         {% endif %}
                         </ul>
                 </aside>

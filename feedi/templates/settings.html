@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 
-{% block sidebar_right %}{%endblock%}
-
+{% block sidebar_right %}{% endblock %}
 
 {% block content %}
-<div class="box is-radiusless feed-entry  ">
+<div class="box is-radiusless feed-entry">
     <div class="content">
-        <h3>Register Kindle email</h3>
-        <br/>
-
+        <h2>Settings</h2>
+        <h3>Kindle</h3>
+        {% if feedi_email %}
         <p>Configure your Kindle device associated email below (the address where feedi will send articles to).
             Then go to your <a href="https://www.amazon.com/mn/dcw/myx.html/ref=kinw_myk_redirect#/home/settings/pdoc" target="_blank">Amazon settings</a> and add  <code>{{feedi_email}}</code> to your "Approved Personal Document E-mail List".</p>
 
-            <form method="post">
+        <form method="post">
             <div class="field">
                 <label class="label">Kindle email</label>
                 <div class="control">
@@ -29,7 +28,9 @@
             </div>
 
         </form>
+        {% else %}
+        <p>Kindle delivery is unavailable until a sender email is configured.</p>
+        {% endif %}
     </div>
 </div>
-
-    {% endblock %}
+{% endblock %}
