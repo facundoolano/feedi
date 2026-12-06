@@ -51,7 +51,6 @@ def entry_list(**filters):
         pinned=models.Entry.select_pinned(current_user.id, **filters),
         entries=entry_page,
         next_page=next_page,
-        is_mixed_feed_view=is_mixed_feed_list,
         filters=filters,
     )
 

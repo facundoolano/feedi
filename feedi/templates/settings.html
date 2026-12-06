@@ -5,8 +5,36 @@
 {% block content %}
 <div class="box is-radiusless feed-entry">
     <div class="content">
-        <h2>Settings</h2>
-        <h3>Kindle</h3>
+        <h3>Display Settings</h3>
+        <div class="field">
+            <p class="label" id="view-style-label">View style</p>
+            <div class="buttons has-addons are-small view-settings-buttons" role="group" aria-labelledby="view-style-label">
+                {% for value, label, icon in [
+                    ('full', 'Full preview', 'far fa-images'),
+                    ('text', 'Text only', 'fas fa-align-justify'),
+                    ('compact', 'Compact', 'fas fa-inbox'),
+                ] %}
+                <button class="button {% if session.get('view', 'full') == value %}is-selected is-info{% endif %}"
+                        type="button" title="{{ label }}" aria-label="{{ label }}"
+                        hx-put="{{ url_for('update_setting', setting='view', value=value) }}"
+                        _="on click remove .is-selected from <.view-settings-buttons button/>
+                                    then remove .is-info from <.view-settings-buttons button/>
+                                    then add .is-selected then add .is-info">
+                    <span class="icon"><i class="{{ icon }} fa-lg"></i></span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label class="checkbox">
+                <input type="checkbox" hx-post="{{ url_for('toggle_setting', setting='hide_seen') }}"
+                       {% if session.get('hide_seen', True) %}checked{% endif %}>
+                Hide already seen
+            </label>
+            <p class="help">Applies to the home timeline and folder views.</p>
+        </div>
+
+        <h3>Kindle Setup</h3>
         {% if feedi_email %}
         <p>Configure your Kindle device associated email below (the address where feedi will send articles to).
             Then go to your <a href="https://www.amazon.com/mn/dcw/myx.html/ref=kinw_myk_redirect#/home/settings/pdoc" target="_blank">Amazon settings</a> and add  <code>{{feedi_email}}</code> to your "Approved Personal Document E-mail List".</p>
