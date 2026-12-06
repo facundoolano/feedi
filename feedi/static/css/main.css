@@ -33,6 +33,21 @@ but we only want it for mobile*/
     font-size: 0.95em;
 }
 
+/* no-image entries and mobile: cap with line clamp */
+.body-container .content {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* desktop with image: show more lines since image sets card height */
+@media screen and (min-width: 769px) {
+    .body-container .media-url-container ~ .column .content {
+        -webkit-line-clamp: 6;
+    }
+}
+
 .body-container .column {
     padding-left: 0;
 }
@@ -222,14 +237,11 @@ img[src=""] {
     display: none!important
 }
 
-.content a {
-    -webkit-touch-callout: none; /* Safari Touch */
-    -webkit-user-select: none;   /* Webkit */
-    -moz-user-select: none;      /* Firefox */
-    -ms-user-select: none;       /* Edge*/
-    user-select: none;       /* Future-proof*/
-}
 
+
+.entry-content a {
+    -webkit-touch-callout: none;
+}
 
 .entry-content img {
     /* max-width: 90%; */
@@ -394,18 +406,85 @@ https://github.com/jgthms/bulma/issues/1561#issuecomment-535475428 */
 
 #pinned-entry-list, .feed-entry[data-view=compact]
 {
+    .card-content {
+        padding-top: 0.4rem!important;
+        padding-bottom: 0.4rem!important;
+    }
+
     .body-container, .reblogged, .entry-metadata, .entry-mobile-footer,
     .desktop-actions, .mobile-actions {
         display: none;
     }
 
     .entry-excerpt-metadata {
-        display: unset!important;
+        display: block!important;
     }
 
     .compact-actions {
         display: flex!important;
     }
+}
+
+#pinned-entry-list .feed-header.level,
+.feed-entry[data-view=compact] .feed-header.level {
+    display: grid!important;
+    grid-template-columns: 1fr auto;
+    align-items: start!important;
+}
+
+#pinned-entry-list .feed-header .level-left,
+.feed-entry[data-view=compact] .feed-header .level-left {
+    min-width: 0;
+    overflow: hidden;
+}
+
+#pinned-entry-list .feed-header .level-left p,
+.feed-entry[data-view=compact] .feed-header .level-left p {
+    min-width: 0;
+    overflow: hidden;
+}
+
+#pinned-entry-list .feed-header .level-left p b,
+.feed-entry[data-view=compact] .feed-header .level-left p b {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#pinned-entry-list .feed-header .level-left p .entry-excerpt-metadata,
+.feed-entry[data-view=compact] .feed-header .level-left p .entry-excerpt-metadata {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* desktop: title + metadata inline on row 1, excerpt on row 2 */
+@media screen and (min-width: 769px) {
+    #pinned-entry-list .feed-header .level-left p,
+    .feed-entry[data-view=compact] .feed-header .level-left p {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    #pinned-entry-list .feed-header .level-left p b,
+    .feed-entry[data-view=compact] .feed-header .level-left p b {
+        display: inline;
+    }
+
+    #pinned-entry-list .feed-header .level-left p .entry-metadata,
+    .feed-entry[data-view=compact] .feed-header .level-left p .entry-metadata {
+        display: inline!important;
+    }
+
+    #pinned-entry-list .feed-header .level-left p .entry-metadata br,
+    .feed-entry[data-view=compact] .feed-header .level-left p .entry-metadata br {
+        display: none;
+    }
+}
+
+#pinned-entry-list .feed-header .level-left p .entry-metadata small {
+    color: #a89880!important;
 }
 
 .feed-entry[data-view=text] .media-url-container {

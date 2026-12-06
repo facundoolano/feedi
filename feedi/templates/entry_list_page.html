@@ -1,3 +1,4 @@
+{% from "macros.html" import toggle_attrs %}
 {% for entry in entries %}
 <div class="card feed-entry is-radiusless {% if entry.viewed %}viewed{% endif %}" tabindex="0"
      _="on keydown[key is 'ArrowDown'] focus() the next <.feed-entry:not(.is-hidden)/> then go to top of me then halt
@@ -63,9 +64,8 @@
          </div>
      </div>
      <div class="level is-mobile is-hidden-desktop entry-mobile-footer">
-         <a tabindex="-1" class="level-item icon  is-white is-rounded {% if entry.favorited %}toggled{% endif %}" title="Favorite"
-            hx-put="{{ url_for('entry_favorite', id=entry.id )}}"
-            _="on click toggle .toggled"
+         <a tabindex="-1" class="level-item icon  is-white is-rounded fav-button {% if entry.favorited %}toggled{% endif %}" title="Favorite"
+            {{ toggle_attrs(url_for('entry_favorite', id=entry.id), url_for('entry_unfavorite', id=entry.id), entry.favorited, 'fav-button', "[data-id='" ~ entry.id ~ "'] ") }}
          ><i class="fas fa-star"></i></a>
 
         {% if entry.comments_url %}

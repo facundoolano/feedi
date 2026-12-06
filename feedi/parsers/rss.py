@@ -10,9 +10,9 @@ import urllib
 import feedparser
 from bs4 import BeautifulSoup
 
-from feedi import scraping
-from feedi.requests import USER_AGENT, requests
-from feedi.scraping import CachingRequestsMixin
+from . import scraping
+from .requests import USER_AGENT, requests
+from .scraping import CachingRequestsMixin
 
 logger = logging.getLogger(__name__)
 
@@ -264,7 +264,7 @@ class RSSParser(CachingRequestsMixin):
         return dt
 
     def parse_sort_date(self, entry):
-        dt = to_datetime(entry["updated_parsed"])
+        dt = to_datetime(entry.get("updated_parsed") or entry.get("published_parsed"))
         if dt > datetime.datetime.utcnow():
             raise ValueError("publication date is in the future")
         return dt
@@ -273,7 +273,6 @@ class RSSParser(CachingRequestsMixin):
         return None
 
 
-# TODO unit test
 def discover_feed(url):
     """
     Given a website URL, try to discover the first rss/atom feed url in it
@@ -286,8 +285,8 @@ def discover_feed(url):
 
     # assume the url is already a feed url
     parsed = feedparser.parse(res.content)
-    if not parsed.bozo:
-        # no error, looks like a proper feed
+    if parsed.version:
+        # feedparser identified a known RSS/Atom version: it's a proper feed
         title = parsed.feed.get("title")
         return url, title
 

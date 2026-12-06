@@ -1,3 +1,4 @@
+{% from "macros.html" import toggle_attrs %}
 <div class="level feed-header is-mobile">
     <div class="level-left mobile-top-align">
         <div class="level-item is-hidden-tablet mobile-top-align">
@@ -26,6 +27,10 @@
                 </a>
                 {% endif %}
             </b>
+            <span class="entry-metadata">
+                <br/>
+                <small class="has-text-grey-light"><span title="{{ entry.display_date.isoformat() }}">{{ entry.display_date | humanize }}</span> {% if entry.username %}· {{ entry.username}}{%endif%} {%if entry.target_url %}· {{ entry.target_url | url_domain}}{% endif %}</small>
+            </span>
             <span class="entry-excerpt-metadata is-hidden {% if entry.content_url or entry.target_url %}is-clickable{% endif %}"
                   {% if entry.content_url %}
                   hx-get="{{ url_for('entry_view', id=entry.id) }}"
@@ -35,11 +40,7 @@
                   {% elif entry.target_url %}
                   _="on click go to url {{ entry.target_url }} in new window"
                   {% endif %}>
-                <small>{{ entry | entry_excerpt }}</small>
-            </span>
-            <span class="entry-metadata">
-                <br/>
-                <small class="has-text-grey-light"><span title="{{ entry.display_date.isoformat() }}">{{ entry.display_date | humanize }}</span> {% if entry.username %}· {{ entry.username}}{%endif%} {%if entry.target_url %}· {{ entry.target_url | url_domain}}{% endif %}</small>
+                <small>{{ ((entry.content_short or "") | striptags) or "[click to read]" }}</small>
             </span>
         </p>
     </div>
@@ -59,26 +60,22 @@
                 <div class="dropdown-content">{% include "entry_commands.html" %}</div>
             </div>
         </div>
-        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded {% if entry.pinned %}toggled{% endif %} pin-button" title="Pin entry"
-           hx-put="{{ url_for('entry_pin', id=entry.id, **filters) }}"
+        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded pin-button {% if entry.pinned %}toggled{% endif %}" title="Pin entry"
+           {{ toggle_attrs(url_for('entry_pin', id=entry.id, **filters), url_for('entry_unpin', id=entry.id, **filters), entry.pinned, 'pin-button', "[data-id='" ~ entry.id ~ "'] ") }}
            hx-target="#pinned-entry-list"
-           {% if not is_pinned_list %}hx-swap="none"{% endif %}
-           _="on click toggle .toggled on < [data-id='{{entry.id}}'] .pin-button />">
+           {% if not is_pinned_list %}hx-swap="none"{% endif %}>
             <i class="fas fa-thumbtack"></i></a>
     </div>
     <div class="is-hidden-desktop mobile-top-align mobile-actions">
-        <a tabindex="-1" class="level-item is-pulled-right icon is-white is-rounded {% if entry.pinned %}toggled{% endif %} pin-button" title="Pin entry"
-           hx-put="{{ url_for('entry_pin', id=entry.id, **filters) }}"
+        <a tabindex="-1" class="level-item is-pulled-right icon is-white is-rounded pin-button {% if entry.pinned %}toggled{% endif %}" title="Pin entry"
+           {{ toggle_attrs(url_for('entry_pin', id=entry.id, **filters), url_for('entry_unpin', id=entry.id, **filters), entry.pinned, 'pin-button', "[data-id='" ~ entry.id ~ "'] ") }}
            hx-target="#pinned-entry-list"
-           {% if not is_pinned_list %}hx-swap="none"{% endif %}
-           _="on click toggle .toggled on < [data-id='{{entry.id}}'] .pin-button />">
+           {% if not is_pinned_list %}hx-swap="none"{% endif %}>
             <i class="fas fa-thumbtack"></i></a>
     </div>
     <div class="level-right is-hidden-touch desktop-actions">
-        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded {% if entry.favorited %}toggled{% endif %}" title="Favorite"
-           hx-put="{{ url_for('entry_favorite', id=entry.id )}}"
-           _="on click toggle .toggled
-                     then on keyup[key is 'f'] from the closest .feed-entry trigger click on me"
+        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded fav-button {% if entry.favorited %}toggled{% endif %}" title="Favorite"
+           {{ toggle_attrs(url_for('entry_favorite', id=entry.id), url_for('entry_unfavorite', id=entry.id), entry.favorited, 'fav-button', "[data-id='" ~ entry.id ~ "'] ") }}
         ><i class="fas fa-star"></i></a>
         {% if entry.comments_url %}
         <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded" title="Comment"
@@ -98,12 +95,10 @@
                 <div class="dropdown-content">{% include "entry_commands.html" %}</div>
             </div>
         </div>
-        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded {% if entry.pinned %}toggled{% endif %} pin-button" title="Pin"
-           hx-put="{{ url_for('entry_pin', id=entry.id, **filters) }}"
+        <a tabindex="-1" class="level-item icon hover-icon is-white is-rounded pin-button {% if entry.pinned %}toggled{% endif %}" title="Pin"
+           {{ toggle_attrs(url_for('entry_pin', id=entry.id, **filters), url_for('entry_unpin', id=entry.id, **filters), entry.pinned, 'pin-button', "[data-id='" ~ entry.id ~ "'] ") }}
            hx-target="#pinned-entry-list"
-           {% if not is_pinned_list %}hx-swap="none"{% endif %}
-           _="on click toggle .toggled on < [data-id='{{entry.id}}'] .pin-button />
-                     then on keyup[key is 'p'] from the closest .feed-entry trigger click on me">
+           {% if not is_pinned_list %}hx-swap="none"{% endif %}>
             <i class="fas fa-thumbtack"></i></a>
     </div>
 </div>
