@@ -432,7 +432,6 @@ def entry_article(id):
     return flask.Response(response.content, content_type="text/html")
 
 
-
 @app.post("/entries/<int:id>/content")
 @login_required
 def entry_save_content(id):

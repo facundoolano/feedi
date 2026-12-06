@@ -52,7 +52,6 @@ def client(app):
     return client
 
 
-
 def create_feed(client, domain, items, folder=None):
     feed_url = mock_feed(domain, items)
 

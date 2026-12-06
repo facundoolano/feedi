@@ -5,15 +5,14 @@ Background tasks scheduled by Huey.
 import datetime
 from functools import wraps
 
+import sqlalchemy as sa
 from huey import crontab
 from huey.contrib.mini import MiniHuey
-
-import sqlalchemy as sa
 
 import feedi.models as models
 from feedi.app import create_huey_app
 from feedi.models import db
-from feedi.services import entries, feeds
+from feedi.services import feeds
 
 app = create_huey_app()
 huey = MiniHuey(pool_size=app.config["HUEY_POOL_SIZE"])
@@ -70,7 +69,6 @@ def sync_feed(feed_id, _feed_name, force=False):
     feed = db.session.get(models.Feed, feed_id)
     feeds.sync(feed, force=force)
     db.session.commit()
-
 
 
 @huey_task(crontab(minute="0", hour=app.config["DELETE_OLD_CRON_HOURS"]))

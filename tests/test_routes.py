@@ -134,7 +134,9 @@ def test_home_sorting_recency_boundary(app, client):
 
     # feed2: several recent entries within the 72h window; fewer than per_page so both feeds fit on one page
     recent_count = per_page // 2
-    recent_items = [{"title": f"new-frequent-{i}", "date": now - dt.timedelta(hours=1, minutes=i)} for i in range(recent_count)]
+    recent_items = [
+        {"title": f"new-frequent-{i}", "date": now - dt.timedelta(hours=1, minutes=i)} for i in range(recent_count)
+    ]
     create_feed(client, "feed2.com", recent_items)
 
     response = client.get("/")
@@ -364,7 +366,14 @@ def test_view_entry_content(client):
     response, _ = create_feed(
         client,
         "olano.dev",
-        [{"title": "reclaiming-the-web", "date": "2023-12-12T00:00:00-03:00", "description": "short content", "body": body}],
+        [
+            {
+                "title": "reclaiming-the-web",
+                "date": "2023-12-12T00:00:00-03:00",
+                "description": "short content",
+                "body": body,
+            }
+        ],
     )
     assert "reclaiming-the-web" in response.text
     assert "short content" in response.text
@@ -420,20 +429,23 @@ def test_add_external_entry(client):
 def test_send_to_kindle(client):
     "An article sent to Kindle is recorded in the Kindle log."
     content_url = "http://olano.dev/my-article"
-    mock_request(content_url, body='<html><head><title>My Article</title></head><body><p>content</p></body></html>')
+    mock_request(content_url, body="<html><head><title>My Article</title></head><body><p>content</p></body></html>")
 
     client.post("/auth/kindle", data={"kindle_email": "my-kindle@kindle.com"})
 
     with patch("feedi.email.send"):
-        response = client.post("/entries/kindle", json={
-            "url": content_url,
-            "content": "<p>extracted content</p>",
-            "title": "My Article",
-            "byline": None,
-            "siteName": None,
-            "publishedTime": None,
-            "lang": "en",
-        })
+        response = client.post(
+            "/entries/kindle",
+            json={
+                "url": content_url,
+                "content": "<p>extracted content</p>",
+                "title": "My Article",
+                "byline": None,
+                "siteName": None,
+                "publishedTime": None,
+                "lang": "en",
+            },
+        )
     assert response.status_code == 204
 
     response = client.get("/entries/kindle")
@@ -548,10 +560,13 @@ def test_feed_delete(client):
 
 def test_feed_filters(client):
     "Entries not matching the feed's filter expression are excluded when syncing."
-    feed_url = mock_feed("blog.com", [
-        {"title": "alice-post", "date": "2023-10-01 00:00Z"},
-        {"title": "bob-post", "date": "2023-10-01 00:00Z"},
-    ])
+    feed_url = mock_feed(
+        "blog.com",
+        [
+            {"title": "alice-post", "date": "2023-10-01 00:00Z"},
+            {"title": "bob-post", "date": "2023-10-01 00:00Z"},
+        ],
+    )
     response = client.post(
         "/feeds/new",
         data={"type": "rss", "name": "blog.com", "url": feed_url, "filters": "title=alice"},
@@ -563,10 +578,14 @@ def test_feed_filters(client):
 
 def test_text_search(client):
     "A text search query returns only entries whose title or content contains the search term."
-    create_feed(client, "feed1.com", [
-        {"title": "python-tutorial", "date": "2023-10-01 00:00Z"},
-        {"title": "javascript-guide", "date": "2023-10-01 00:00Z"},
-    ])
+    create_feed(
+        client,
+        "feed1.com",
+        [
+            {"title": "python-tutorial", "date": "2023-10-01 00:00Z"},
+            {"title": "javascript-guide", "date": "2023-10-01 00:00Z"},
+        ],
+    )
 
     response = client.get("/?q=python")
     assert "python-tutorial" in response.text
